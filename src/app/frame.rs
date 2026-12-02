@@ -5,6 +5,7 @@ use winit::event_loop::ActiveEventLoop;
 use super::viewport::Viewport;
 use crate::{
     gpu::Placement,
+    player::Command,
     ui::{RenderStats, ViewContext, theme},
 };
 
@@ -22,6 +23,19 @@ impl Viewport {
         let size = egui::vec2(placement.scale[0] * screen.x, placement.scale[1] * screen.y);
         egui::Rect::from_center_size(center, size)
             .intersect(egui::Rect::from_min_size(egui::Pos2::ZERO, screen))
+    }
+
+    /// Reopens the previous run's file, unless a file was opened at launch in the meantime
+    /// (Finder delivers it as an Apple Event, after the window exists).
+    pub fn restore(&mut self, paused: bool) {
+        if self.player.has_session() || !self.dropped.is_empty() {
+            log::info!("a file was opened at launch, not restoring the previous session");
+            return;
+        }
+        if self.player.restore_session() && paused && !self.player.is_paused() {
+            self.player.execute(Command::TogglePause);
+        }
+        self.window.request_redraw();
     }
 
     pub fn redraw(&mut self, event_loop: &ActiveEventLoop) {

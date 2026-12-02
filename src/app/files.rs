@@ -1,6 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use crate::{media::Micros, subtitles::SubtitleFormat};
+use winit::event_loop::EventLoopProxy;
+
+use super::AppEvent;
+use crate::{engine::demuxer::is_network_location, media::Micros, subtitles::SubtitleFormat};
 
 pub const MEDIA_EXTENSIONS: [&str; 24] = [
     "mkv", "mp4", "m4v", "webm", "mov", "avi", "ts", "m2ts", "mpg", "mpeg", "flv", "wmv", "ogv",
@@ -56,6 +59,24 @@ pub fn log_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
         .or_else(|| home().map(|home| home.join(".local/state")))
         .map(|state| state.join("veloce"))
+}
+
+/// Sends [`AppEvent::Restore`] once `location` is known to still exist. Checked off the UI
+/// thread so an unreachable network volume never blocks the launch; a deleted file is skipped
+/// without a message.
+pub fn restore_if_available(location: String, waker: EventLoopProxy<AppEvent>) {
+    let spawned = std::thread::Builder::new()
+        .name("restore-check".into())
+        .spawn(move || {
+            if is_network_location(&location) || Path::new(&location).is_file() {
+                let _ = waker.send_event(AppEvent::Restore);
+            } else {
+                log::info!("not restoring the previous session, {location} no longer exists");
+            }
+        });
+    if let Err(error) = spawned {
+        log::warn!("cannot check the previous session: {error}");
+    }
 }
 
 /// Shows `path` in the system file manager, selected where the platform allows it.

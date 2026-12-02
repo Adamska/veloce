@@ -90,8 +90,8 @@ impl Viewport {
             player.execute(Command::OpenDemo);
         } else if !options.locations.is_empty() {
             player.execute(Command::Open(options.locations.clone()));
-        } else {
-            player.restore_session();
+        } else if let Some(location) = player.session_to_restore() {
+            files::restore_if_available(location, waker.clone());
         }
         if options.paused && player.has_session() && !player.is_paused() {
             player.execute(Command::TogglePause);

@@ -27,6 +27,8 @@ use viewport::Viewport;
 pub enum AppEvent {
     Redraw,
     Open(Vec<String>),
+    /// The previous run's file still exists and can be reopened.
+    Restore,
 }
 
 pub fn run(arguments: Vec<OsString>) -> Result<()> {
@@ -113,6 +115,8 @@ impl ApplicationHandler<AppEvent> for App<'_> {
             (AppEvent::Open(paths), None) => self.options.locations.extend(paths),
             (AppEvent::Redraw, Some(viewport)) => viewport.window.request_redraw(),
             (AppEvent::Redraw, None) => {}
+            (AppEvent::Restore, Some(viewport)) => viewport.restore(self.options.paused),
+            (AppEvent::Restore, None) => {}
         }
     }
 

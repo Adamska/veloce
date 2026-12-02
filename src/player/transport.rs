@@ -11,7 +11,7 @@ const CHAPTER_RESTART_WINDOW: Micros = 3 * MICROS_PER_SECOND;
 
 impl Player {
     pub(super) fn close(&mut self) {
-        self.remember_position();
+        self.leave_session();
         self.audio.attach(None);
         self.session = None;
         self.set_paused(true);

@@ -36,6 +36,12 @@ impl Player {
         self.resume = resume;
     }
 
+    /// The file the previous run was playing, which [`Player::restore_session`] would reopen.
+    pub fn session_to_restore(&self) -> Option<String> {
+        let last = self.resume.last_session()?;
+        last.locations.get(last.current).cloned()
+    }
+
     /// Reopens the queue of the previous run at the frame where it stopped, paused if it was.
     /// Returns false when there was nothing to restore.
     pub fn restore_session(&mut self) -> bool {
@@ -80,7 +86,7 @@ impl Player {
     }
 
     /// Saves where the open file stands, before it is closed.
-    pub(super) fn remember_position(&mut self) {
+    fn remember_position(&mut self) {
         let Some(session) = self.session.as_ref() else {
             return;
         };
@@ -93,10 +99,20 @@ impl Player {
         }
     }
 
+    /// Saves the open file's position and queue. With nothing open the saved queue is kept, so
+    /// a restore still pending at launch is not erased; closing a file clears it instead.
     fn record_progress(&mut self) {
         self.remember_position();
-        let queue = self.open_queue();
-        self.resume.set_session(queue);
+        if self.session.is_some() {
+            let queue = self.open_queue();
+            self.resume.set_session(queue);
+        }
+    }
+
+    /// Saves where the open file stands and forgets the queue, as it is being closed.
+    pub(super) fn leave_session(&mut self) {
+        self.remember_position();
+        self.resume.set_session(None);
     }
 
     fn open_queue(&self) -> Option<LastSession> {

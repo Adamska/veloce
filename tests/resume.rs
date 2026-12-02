@@ -179,3 +179,35 @@ fn the_log_reports_runs_that_never_exited_cleanly() {
     drop(alive);
     let _ = std::fs::remove_dir_all(directory);
 }
+
+#[test]
+fn the_saved_queue_waits_for_the_restore_and_clears_on_stop() {
+    let store = scratch("resume-pending").join("resume");
+    let saved = ResumeState {
+        session: Some(LastSession {
+            locations: vec!["/films/Episode 2.mkv".into()],
+            current: 0,
+            paused: false,
+        }),
+        bookmarks: Vec::new(),
+    };
+    std::fs::write(&store, saved.to_text()).expect("resume file");
+    let mut player = player();
+    player.set_resume(Resume::persistent(store.clone()));
+    for _ in 0..3 {
+        player.update(REFRESH);
+    }
+    player.save_state();
+    assert_eq!(
+        player.session_to_restore().as_deref(),
+        Some("/films/Episode 2.mkv")
+    );
+    assert_eq!(
+        Resume::persistent(store.clone()).last_session(),
+        saved.session.as_ref()
+    );
+    player.execute(Command::Stop);
+    player.save_state();
+    assert_eq!(player.session_to_restore(), None);
+    assert_eq!(Resume::persistent(store).last_session(), None);
+}
