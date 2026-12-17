@@ -19,6 +19,11 @@ impl SubtitleTrack {
         Self { cues, longest }
     }
 
+    /// Every line, sorted by start time.
+    pub fn cues(&self) -> &[Cue] {
+        &self.cues
+    }
+
     pub fn len(&self) -> usize {
         self.cues.len()
     }

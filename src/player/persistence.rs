@@ -1,13 +1,27 @@
 //! What the player keeps across launches: preferences, where each file stopped and the queue
 //! that was open.
 
-use super::{DEMO_LOCATION, LastSession, Player, Preferences, Resume, Settings, command};
+use std::path::Path;
+
+use super::{
+    DEMO_LOCATION, LastSession, Player, Preferences, Resume, Settings, SubtitleFolders, command,
+};
 use crate::{
     audio::{MAX_SPEED, MAX_VOLUME, MIN_SPEED},
     media::Micros,
 };
 
 impl Player {
+    /// Keeps settings, playback positions and subtitle folders in `directory` from now on,
+    /// starting from what an earlier run saved there.
+    pub fn persist_in(&mut self, directory: &Path) {
+        let (settings, saved) = Settings::persistent(directory.join("settings"));
+        self.set_settings(settings, saved);
+        self.resume = Resume::persistent(directory.join("resume"));
+        self.subtitle_folders = SubtitleFolders::persistent(directory.join("subtitle-folders"));
+        self.subtitle_sync.models = Some(directory.join("models"));
+    }
+
     /// Switches to persisted settings and applies what an earlier run saved.
     pub fn set_settings(&mut self, settings: Settings, saved: Preferences) {
         self.settings = settings;

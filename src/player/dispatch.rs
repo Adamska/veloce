@@ -132,9 +132,15 @@ impl Player {
             }
             Command::OpenDemo => self.run(Command::Open(vec![DEMO_LOCATION.to_owned()])),
             Command::LoadSubtitles(path) => match self.subtitles.load_external(&path) {
-                Ok(name) => self.notify(format!("Subtitles: {name}")),
+                Ok(name) => {
+                    self.notify(format!("Subtitles: {name}"));
+                    let folder = path.parent().map(std::path::Path::to_path_buf);
+                    self.sync_subtitle_file(name, folder);
+                }
                 Err(error) => self.report_error(format!("{error:#}")),
             },
+            Command::LoadSubtitleFolder(folder) => self.load_subtitle_folder(folder),
+            Command::SyncSubtitles => self.sync_selected_subtitles(),
             Command::PlayIndex(index) => self.start(index),
             Command::RemoveIndex(index) => {
                 let playing = self.playlist.current() == Some(index);

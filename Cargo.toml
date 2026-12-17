@@ -2,11 +2,16 @@
 name = "veloce"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.95"
 description = "GPU-accelerated native media player built for instant scrubbing and variable-speed playback"
 license = "MIT"
 repository = "https://github.com/Adamska/veloce"
 readme = "README.md"
+
+[features]
+default = ["transcribe"]
+# Speech recognition (whisper.cpp, needs CMake and a C++ compiler) for line-exact subtitle sync.
+transcribe = ["dep:whisper-rs", "dep:sha2"]
 
 [dependencies]
 anyhow = "1.0.104"
@@ -16,6 +21,10 @@ crossbeam-channel = "0.5.17"
 egui = "0.37.0"
 egui-wgpu = "0.37.0"
 egui-winit = "0.37.0"
+earshot = "2.0.0"
+whisper-rs = { version = "0.16.0", optional = true, features = ["log_backend"] }
+sha2 = { version = "0.11.0", optional = true }
+whatlang = "0.18.0"
 env_logger = "0.11.11"
 ffmpeg-next = "9.1.0"
 log = "0.4.35"
@@ -29,6 +38,7 @@ wgpu = "30"
 winit = "0.30"
 
 [target.'cfg(target_os = "macos")'.dependencies]
+whisper-rs = { version = "0.16.0", optional = true, features = ["log_backend", "metal"] }
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = [
     "std",

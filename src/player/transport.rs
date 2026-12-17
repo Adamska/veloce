@@ -12,6 +12,7 @@ const CHAPTER_RESTART_WINDOW: Micros = 3 * MICROS_PER_SECOND;
 impl Player {
     pub(super) fn close(&mut self) {
         self.leave_session();
+        self.subtitle_sync.reset();
         self.audio.attach(None);
         self.session = None;
         self.set_paused(true);
@@ -57,6 +58,7 @@ impl Player {
                 }
                 if item.location != DEMO_LOCATION && !is_network_location(&item.location) {
                     self.subtitles.load_sidecars(Path::new(&item.location));
+                    self.adopt_remembered_folder(Path::new(&item.location));
                     self.recent.record(Path::new(&item.location));
                 }
             }

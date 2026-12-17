@@ -76,6 +76,18 @@ pub fn normalize_language(code: &str) -> Option<&'static str> {
         .map(|aliases| aliases[0])
 }
 
+/// The English name of a language code that [`normalize_language`] knows, capitalized.
+pub fn language_name(code: &str) -> Option<String> {
+    let canonical = normalize_language(code)?;
+    let aliases = LANGUAGES.iter().find(|aliases| aliases[0] == canonical)?;
+    let name = aliases
+        .iter()
+        .find(|alias| alias.len() > 3 && alias.is_ascii())?;
+    let mut letters = name.chars();
+    let first = letters.next()?.to_ascii_uppercase();
+    Some(std::iter::once(first).chain(letters).collect())
+}
+
 fn tokens(text: &str) -> Vec<String> {
     text.split(|c: char| !c.is_alphanumeric())
         .filter(|token| !token.is_empty())

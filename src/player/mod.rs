@@ -7,7 +7,11 @@ pub mod recent;
 pub mod resume;
 pub mod session;
 pub mod settings;
+pub mod subtitle_folders;
+mod subtitle_sync;
 pub mod subtitles;
+mod sync_job;
+mod sync_outcome;
 mod transport;
 
 use std::{
@@ -20,6 +24,7 @@ pub use playlist::{DEMO_LOCATION, Playlist, PlaylistItem, RepeatMode};
 pub use recent::{RecentEntry, RecentFiles};
 pub use resume::{LastSession, Resume};
 pub use settings::{Preferences, Settings};
+pub use subtitle_folders::SubtitleFolders;
 pub use subtitles::SubtitleState;
 
 use crate::{
@@ -29,6 +34,7 @@ use crate::{
     media::{MediaInfo, Micros},
 };
 use session::Session;
+use subtitle_sync::SubtitleSync;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notice {
@@ -46,6 +52,8 @@ pub struct Player {
     recent: RecentFiles,
     settings: Settings,
     resume: Resume,
+    subtitle_folders: SubtitleFolders,
+    subtitle_sync: SubtitleSync,
     pub subtitles: SubtitleState,
     pub adjustments: VideoAdjustments,
     pub geometry: Geometry,
@@ -76,6 +84,8 @@ impl Player {
             recent: RecentFiles::default(),
             settings: Settings::default(),
             resume: Resume::default(),
+            subtitle_folders: SubtitleFolders::default(),
+            subtitle_sync: SubtitleSync::default(),
             subtitles: SubtitleState::default(),
             adjustments: VideoAdjustments::default(),
             geometry: Geometry::default(),

@@ -149,14 +149,18 @@ fn parse_ass(content: &str) -> Vec<Cue> {
     cues
 }
 
+/// SRT and VTT lines in the file's order, which is the order they are spoken in even when their
+/// times are wrong; ASS events, often grouped by style, sorted by start.
 pub fn parse(content: &str, format: SubtitleFormat) -> Vec<Cue> {
     let content = content.trim_start_matches('\u{feff}');
-    let mut cues = match format {
+    match format {
         SubtitleFormat::Srt | SubtitleFormat::Vtt => parse_blocks(content),
-        SubtitleFormat::Ass => parse_ass(content),
-    };
-    cues.sort_by_key(|cue| (cue.start, cue.end));
-    cues
+        SubtitleFormat::Ass => {
+            let mut cues = parse_ass(content);
+            cues.sort_by_key(|cue| (cue.start, cue.end));
+            cues
+        }
+    }
 }
 
 fn decode(bytes: &[u8]) -> String {

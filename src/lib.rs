@@ -5,5 +5,6 @@ pub mod engine;
 pub mod gpu;
 pub mod media;
 pub mod player;
+pub mod subsync;
 pub mod subtitles;
 pub mod ui;

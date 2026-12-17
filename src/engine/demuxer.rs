@@ -144,6 +144,17 @@ impl Demuxer {
         self.input.stream(index)
     }
 
+    /// Makes the container skip the packets of every stream not in `keep`.
+    pub fn keep_only(&mut self, keep: &[usize]) {
+        let count = self.input.nb_streams() as usize;
+        for index in (0..count).filter(|index| !keep.contains(index)) {
+            if let Some(mut stream) = self.input.stream_mut(index) {
+                // SAFETY: the stream belongs to the open input; the demuxer reads `discard`.
+                unsafe { (*stream.as_mut_ptr()).discard = ffi::AVDiscard::AVDISCARD_ALL };
+            }
+        }
+    }
+
     pub fn position(&self) -> Micros {
         self.position
     }

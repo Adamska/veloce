@@ -30,16 +30,38 @@ fn contents(ui: &mut Ui, view: &ViewContext<'_>, actions: &mut Vec<Action>) {
         }
     });
     ui.add_space(4.0);
-    if ui.button("Load subtitle file").clicked() {
-        actions.push(Action::OpenSubtitleDialog);
-    }
+    ui.horizontal(|ui| {
+        if ui.button("Load subtitle file").clicked() {
+            actions.push(Action::OpenSubtitleDialog);
+        }
+        let folder = ui.button("Load from folder");
+        let hint = "Picks this video's subtitles in a folder, syncs them, and looks there again \
+                    for the next videos of this folder";
+        if folder.on_hover_text(hint).clicked() {
+            actions.push(Action::OpenSubtitleFolderDialog);
+        }
+    });
     ui.label(
-        RichText::new("SRT, VTT and ASS files can also be dropped onto the window")
+        RichText::new("Loaded files are synced to the video automatically. SRT, VTT and ASS files can also be dropped onto the window")
             .font(theme::sans(11.0))
             .color(theme::TEXT_FAINT),
     );
 
     section(ui, "Sync");
+    ui.horizontal(|ui| {
+        let syncing = view.player.is_syncing_subtitles();
+        let label = if syncing {
+            "Syncing…"
+        } else {
+            "Sync to video"
+        };
+        let button = ui.add_enabled(!syncing, egui::Button::new(label));
+        let hint = "Shift+S: matches the lines with the speech of the video, fixing offset, \
+                    frame rate drift and cuts";
+        if button.on_hover_text(hint).clicked() {
+            actions.push(Command::SyncSubtitles.into());
+        }
+    });
     ui.horizontal(|ui| {
         ui.label(
             RichText::new("Subtitle delay")

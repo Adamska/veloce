@@ -69,6 +69,7 @@ The benchmark is a headless driver for the same engine the player uses, and it f
 - **Picture.** Hardware or threaded software decoding, 8 and 10-bit video straight to the GPU, BT.601/709/2020, HDR10 and HLG tone mapping, grading, sharpening, deinterlacing, aspect, crop, zoom, pan, rotation and mirroring.
 - **Sound.** Multiple audio tracks, a 10-band equalizer with presets, volume up to 200 % and audio delay in 25 ms steps.
 - **Subtitles.** Embedded and external tracks, sidecar files such as `Movie.fr.srt` picked up automatically, delay in 50 ms steps, adjustable size, position and backdrop.
+- **Subtitles that fit.** A subtitle file you load is synced to the video automatically: its lines are matched against the speech in the soundtrack (or a subtitle track inside the video), fixing a constant offset, a speed drift (25 / 24 / 23.976 fps or any other), offsets that change after a cut and lines moved one by one. Offline speech recognition (Whisper, a one-time 57 MB download) then checks the language: subtitles in the spoken language are placed line by line on what is said, and subtitles in another language through those, whether loaded, inside the video or in the same folder. Point it at a folder and it picks the files of the episode playing, keeps the best synced one, and looks there again for the next episodes.
 - **Everyday tools.** A-B loop, lossless PNG snapshots, playlist with shuffle and repeat, network streams (HTTP, HLS, RTSP), drag and drop, and VLC-style keyboard shortcuts.
 - **A real Mac app.** Opens from Finder and the Dock, appears in **Open With**, and has a native icon in every appearance of macOS 26 and later.
 
@@ -108,8 +109,8 @@ The full design, including memory budgets, the seek protocol and the decoder sel
 
 ## Engineering highlights
 
-- **About 12,800 lines of Rust in 92 modules**, none longer than 250 lines, with no `unwrap()` outside tests.
-- **110 headless tests**: offscreen GPU rendering including HDR10 tone mapping, an FFmpeg decode and seek round trip, the player end to end, pitch preservation across speeds, A/V marker alignment, and a layout pass over every interface surface.
+- **About 16,000 lines of Rust in 111 modules**, none longer than 250 lines, with no `unwrap()` outside tests.
+- **139 headless tests**: offscreen GPU rendering including HDR10 tone mapping, an FFmpeg decode and seek round trip, subtitle sync on synthetic dialogue in two languages, the player end to end, pitch preservation across speeds, A/V marker alignment, and a layout pass over every interface surface.
 - **Correctness enforced by the benchmark.** It fails on any frame that is not the exact target, and on any gap in the decoded window.
 - **Concurrency without stalls.** Every seek takes a fresh epoch and is decided atomically, so frames and audio from an abandoned seek are recognized and dropped. Audio reaches the output callback through a lock-free single-producer ring, and the clock reaches the render thread through a seqlock.
 - **Measured, not assumed.** Profiling showed VideoToolbox about nine times slower than FFmpeg's frame-threaded decoder for 1080p H.264 on an M1 Max, so the decoder is chosen per file.
@@ -122,6 +123,7 @@ The full design, including memory budgets, the seek protocol and the decoder sel
 | Rendering | `wgpu` 30 and WGSL |
 | Interface | `egui` 0.37 and `winit` 0.30 |
 | Audio | `cpal`, Signalsmith Stretch and a custom biquad equalizer |
+| Subtitle sync | Earshot voice activity detection, FFT cross-correlation, dynamic programming, `whisper-rs` (whisper.cpp) and `whatlang` |
 | macOS | `objc2` for Apple Events; Icon Composer and `actool` for the icon |
 
 ## Getting started
@@ -129,7 +131,7 @@ The full design, including memory budgets, the seek protocol and the decoder sel
 ### macOS app
 
 ```sh
-brew install ffmpeg pkg-config
+brew install ffmpeg pkg-config cmake
 scripts/macos/bundle.sh --install
 ```
 
@@ -137,12 +139,12 @@ Veloce is then in `/Applications`, Launchpad and Spotlight, and in Finder's **Op
 
 ### From source
 
-Requirements: Rust 1.89 or newer, the FFmpeg development libraries with `pkg-config`, and a C++ toolchain with libclang for the time-stretching library.
+Requirements: Rust 1.95 or newer, the FFmpeg development libraries with `pkg-config`, a C++ toolchain with libclang for the time-stretching library, and CMake for speech recognition (`--no-default-features` builds without it; subtitle sync then relies on timing alone).
 
 ```sh
 # Debian / Ubuntu
 sudo apt install libavcodec-dev libavformat-dev libavutil-dev libavdevice-dev \
-  libavfilter-dev libswscale-dev libswresample-dev pkg-config clang libasound2-dev
+  libavfilter-dev libswscale-dev libswresample-dev pkg-config clang cmake libasound2-dev
 ```
 
 ```sh
@@ -183,6 +185,7 @@ cargo test                                # headless test suite
 | `M` | Mute |
 | `F` | Fullscreen (also double-click) |
 | `S` | Cycle subtitle tracks |
+| `Shift` + `S` | Sync the subtitle file to the video |
 | `B` | Cycle audio tracks |
 | `J` / `K` | Audio delay -25 ms / +25 ms |
 | `G` / `H` | Subtitle delay -50 ms / +50 ms |

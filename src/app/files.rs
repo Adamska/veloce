@@ -108,6 +108,12 @@ pub fn pick_media() -> Option<Vec<String>> {
     Some(classify(files).media).filter(|media| !media.is_empty())
 }
 
+pub fn pick_subtitle_folder() -> Option<PathBuf> {
+    rfd::FileDialog::new()
+        .set_title("Folder with subtitles for this video")
+        .pick_folder()
+}
+
 pub fn pick_subtitles() -> Option<PathBuf> {
     rfd::FileDialog::new()
         .set_title("Load subtitles")

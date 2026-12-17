@@ -93,6 +93,7 @@ impl Player {
 
     pub fn update(&mut self, refresh: Duration) -> Option<FrameSelection> {
         self.checkpoint();
+        self.poll_subtitle_sync();
         self.handle_events();
         let shared = self.session.as_ref()?.shared.clone();
         let position = self.clock.tick(monotonic_nanos(), self.paused);

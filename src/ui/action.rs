@@ -7,6 +7,7 @@ pub enum Action {
     OpenFileDialog,
     AddFilesDialog,
     OpenSubtitleDialog,
+    OpenSubtitleFolderDialog,
     ShowNetworkDialog,
     TogglePlaylist,
     ToggleFilters,

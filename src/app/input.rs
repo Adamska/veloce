@@ -89,6 +89,7 @@ fn character(character: &str, modifiers: ModifiersState, repeat: bool) -> Option
         "=" => Command::ResetSpeed.into(),
         "f" => Action::ToggleFullscreen,
         "m" => Command::ToggleMute.into(),
+        "s" if shift => Command::SyncSubtitles.into(),
         "s" => Command::CycleSubtitles.into(),
         "b" => Command::CycleAudioTrack.into(),
         "l" => Command::ToggleLoopPoint.into(),

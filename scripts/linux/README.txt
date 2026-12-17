@@ -22,8 +22,12 @@ Requirements
 FFmpeg is built in, nothing else needs to be installed. Video is decoded on the CPU, or with
 NVDEC on NVIDIA GPUs. VAAPI (Intel and AMD hardware decoding) is not included in this build.
 
+Subtitle sync listens to the dialogue with a speech model (57 MB), downloaded once with curl or
+wget into ~/.local/share/veloce/models the first time a subtitle file is loaded. That needs a
+processor with AVX2 (most made since 2015); on older ones subtitles are synced by timing only.
+
 Shortcuts: Space play/pause, Left/Right jump 5 s (Shift for 30 s), [ and ] change speed,
-Shift+[ and Shift+] by 0.05, Ctrl+O open a file. Full list:
+Shift+[ and Shift+] by 0.05, Ctrl+O open a file, Shift+S sync the subtitles. Full list:
 https://github.com/Adamska/veloce#getting-started
 
 Settings, recent files and playback positions are kept in ~/.local/share/veloce.

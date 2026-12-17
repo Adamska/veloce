@@ -1,3 +1,5 @@
+mod files;
+
 use std::path::Path;
 
 use anyhow::Result;
@@ -23,6 +25,8 @@ struct External {
     name: String,
     signature: TrackSignature,
     track: SubtitleTrack,
+    /// The lines as loaded and in the file's order, which every synchronization starts from.
+    original: Vec<Cue>,
 }
 
 #[derive(Default)]
@@ -101,11 +105,13 @@ impl SubtitleState {
         );
         let stem = stem_of(path).unwrap_or_else(|| name.clone());
         let signature = TrackSignature::external(&stem, self.media_stem.as_deref());
+        let track = SubtitleTrack::from_cues(cues.clone());
         self.external.retain(|entry| entry.name != name);
         self.external.push(External {
             name: name.clone(),
             signature,
-            track: SubtitleTrack::from_cues(cues),
+            original: cues,
+            track,
         });
         Ok(name)
     }

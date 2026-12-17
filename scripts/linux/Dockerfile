@@ -9,7 +9,7 @@ ARG NV_HEADERS_VERSION=n12.2.72.0
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential ca-certificates curl git pkg-config nasm meson ninja-build perl \
+        build-essential ca-certificates cmake curl git pkg-config nasm meson ninja-build perl \
         clang libclang-dev libasound2-dev zlib1g-dev xz-utils \
     && rm -rf /var/lib/apt/lists/*
 

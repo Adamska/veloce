@@ -15,6 +15,7 @@ docker build --platform linux/amd64 -t "$image" scripts/linux
 docker run --rm --platform linux/amd64 \
     -v "$PWD":/work -w /work \
     -v veloce-cargo-registry:/root/.cargo/registry \
+    -e GGML_NATIVE=OFF -e GGML_AVX=ON -e GGML_AVX2=ON -e GGML_FMA=ON -e GGML_F16C=ON \
     "$image" \
     cargo build --release --locked --features ffmpeg-next/static --target-dir target/linux
 

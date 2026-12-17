@@ -28,9 +28,13 @@ pub enum Command {
     TogglePause,
     SeekBy(Micros),
     SeekTo(Micros),
-    StepFrame { forward: bool },
+    StepFrame {
+        forward: bool,
+    },
     SetSpeed(f32),
-    StepSpeed { faster: bool },
+    StepSpeed {
+        faster: bool,
+    },
     AdjustSpeed(f32),
     ResetSpeed,
     SetVolume(f32),
@@ -43,7 +47,9 @@ pub enum Command {
     AdjustAudioDelay(Micros),
     AdjustSubtitleDelay(Micros),
     ToggleLoopPoint,
-    SkipChapter { forward: bool },
+    SkipChapter {
+        forward: bool,
+    },
     SetAdjustments(VideoAdjustments),
     SetGeometry(Geometry),
     SetSubtitleStyle(SubtitleStyle),
@@ -53,6 +59,10 @@ pub enum Command {
     Enqueue(Vec<String>),
     OpenDemo,
     LoadSubtitles(PathBuf),
+    /// Loads the subtitles of a folder that belong to the open video and syncs them.
+    LoadSubtitleFolder(PathBuf),
+    /// Syncs the subtitle file on screen to the video.
+    SyncSubtitles,
     PlayIndex(usize),
     RemoveIndex(usize),
     PlayNext,

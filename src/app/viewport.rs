@@ -15,7 +15,7 @@ use winit::{
 use super::{AppEvent, files, icon, logging, options::Options};
 use crate::{
     gpu::{GpuContext, VideoPipeline, snapshot},
-    player::{Command, Player, RecentFiles, Resume, Settings},
+    player::{Command, Player, RecentFiles},
     ui::{Action, EguiLayer, Interface},
 };
 
@@ -71,9 +71,7 @@ impl Viewport {
         let (device, rate) = player.audio_device();
         log::info!("audio output: {device} at {rate} Hz");
         if let Some(directory) = files::data_dir() {
-            let (settings, saved) = Settings::persistent(directory.join("settings"));
-            player.set_settings(settings, saved);
-            player.set_resume(Resume::persistent(directory.join("resume")));
+            player.persist_in(&directory);
             let waker = waker.clone();
             player.set_recent(RecentFiles::persistent(
                 directory.join("recent"),
@@ -199,6 +197,11 @@ impl Viewport {
                     self.player.execute(Command::LoadSubtitles(path));
                 }
             }
+            Action::OpenSubtitleFolderDialog => {
+                if let Some(folder) = files::pick_subtitle_folder() {
+                    self.player.execute(Command::LoadSubtitleFolder(folder));
+                }
+            }
             Action::ToggleFullscreen => {
                 let target = match self.window.fullscreen() {
                     Some(_) => None,
@@ -207,15 +210,11 @@ impl Viewport {
                 self.window.set_fullscreen(target);
             }
             Action::Snapshot => self.take_snapshot(),
-            Action::RevealLog => match logging::log_path() {
-                Some(path) => {
-                    if let Err(error) = files::reveal(&path) {
-                        self.player
-                            .report_error(format!("Cannot show {}: {error}", path.display()));
-                    }
+            Action::RevealLog => {
+                if let Err(error) = logging::reveal() {
+                    self.player.report_error(error);
                 }
-                None => self.player.notify("No log directory on this system"),
-            },
+            }
             Action::Quit => event_loop.exit(),
             Action::Dismiss => {
                 if !self.interface.apply(&Action::Dismiss) {

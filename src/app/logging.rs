@@ -14,11 +14,17 @@ pub const FILE_NAME: &str = "veloce.log";
 const PREVIOUS_NAME: &str = "veloce.old.log";
 const MARKER_PREFIX: &str = "running-";
 const MAX_BYTES: u64 = 4 * 1024 * 1024;
-const DEFAULT_FILTER: &str = "info,wgpu_core=warn,wgpu_hal=warn,naga=warn";
+const DEFAULT_FILTER: &str = "info,wgpu_core=warn,wgpu_hal=warn,naga=warn,whisper_rs=warn";
 
 /// Where the log of this run is written.
 pub fn log_path() -> Option<PathBuf> {
     files::log_dir().map(|directory| directory.join(FILE_NAME))
+}
+
+/// Shows the log file in the system file manager.
+pub fn reveal() -> Result<(), String> {
+    let path = log_path().ok_or("No log directory on this system")?;
+    files::reveal(&path).map_err(|error| format!("Cannot show {}: {error}", path.display()))
 }
 
 /// This run's place in the log directory. Call [`LogSession::finish`] on a clean exit.
