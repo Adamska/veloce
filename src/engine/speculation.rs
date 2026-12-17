@@ -81,6 +81,8 @@ pub fn spawn_spare(
             }
             match factory() {
                 Ok(source) => Lane::new(lane, source, shared, events).run(),
+                // Closing the file while a spare decoder opens interrupts it on purpose.
+                Err(_) if shared.is_stopped() => {}
                 Err(error) => log::warn!("speculative decoder {lane} unavailable: {error:#}"),
             }
         })

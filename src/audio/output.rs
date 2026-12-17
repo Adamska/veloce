@@ -80,7 +80,11 @@ where
                 *target = T::from_sample(*sample);
             }
         },
-        |error| log::warn!("audio stream error: {error}"),
+        |error: cpal::Error| match error.kind() {
+            // The default output unit follows the new device on its own.
+            cpal::ErrorKind::DeviceChanged => log::info!("audio output moved to the new default"),
+            _ => log::warn!("audio stream error: {error}"),
+        },
         None,
     )?;
     stream.play()?;
