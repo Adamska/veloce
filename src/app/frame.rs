@@ -109,6 +109,9 @@ impl Viewport {
         };
 
         let Some(surface) = self.gpu.acquire() else {
+            // Texture uploads are staged until the next submit: a hidden window that keeps
+            // playing would otherwise pile up every video frame (about 150 MB/s at 1080p).
+            self.gpu.queue.submit([]);
             self.egui.finish(frame);
             std::thread::sleep(OCCLUDED_BACKOFF);
             return;
