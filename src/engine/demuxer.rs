@@ -160,6 +160,9 @@ impl Demuxer {
     }
 
     pub fn read(&mut self, packet: &mut ffmpeg::Packet) -> Result<bool> {
+        // av_read_frame overwrites the packet without unreferencing it: release the previous
+        // buffer first, or every packet read stays allocated.
+        *packet = ffmpeg::Packet::empty();
         match packet.read(&mut self.input) {
             Ok(()) => {}
             Err(ffmpeg::Error::Eof) => return Ok(false),
